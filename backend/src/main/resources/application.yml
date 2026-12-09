@@ -1,0 +1,41 @@
+spring:
+  application.name: procureflow
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/procureflow}
+    username: ${DB_USER:procureflow}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.default_batch_fetch_size: 50
+  flyway.locations: classpath:db/migration
+  cache:
+    type: caffeine
+    cache-names: reports,departments
+    caffeine.spec: maximumSize=500,expireAfterWrite=60s
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 6MB
+server:
+  port: ${PORT:8080}
+  error.include-stacktrace: never
+management:
+  endpoints.web.exposure.include: health,info
+  endpoint.health.probes.enabled: true
+springdoc.swagger-ui.path: /swagger-ui.html
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-minutes: 15
+    refresh-days: 7
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200}
+  cookie-secure: ${COOKIE_SECURE:true}
+  upload-dir: ${UPLOAD_DIR:./data/uploads}
+logging:
+  pattern.level: "%5p [req=%X{requestId:-}]"
+---
+spring:
+  config.activate.on-profile: demo
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+    placeholders.demoPassword: ${DEMO_PASSWORD}
